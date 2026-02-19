@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Artist {
+  id         Int           @id @default(autoincrement())
+  name       String
+  artistType String
+  media      ArtistMedia[]
+
+  @@unique([name, artistType])
+}
+
+model Media {
+  id        Int           @id @default(autoincrement())
+  name      String
+  mediaType String
+  artists   ArtistMedia[]
+
+  @@unique([name, mediaType])
+}
+
+model ArtistMedia {
+  artistId Int
+  mediaId  Int
+  artist   Artist @relation(fields: [artistId], references: [id])
+  media    Media  @relation(fields: [mediaId], references: [id])
+
+  @@id([artistId, mediaId])
+}
