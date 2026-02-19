@@ -67,6 +67,44 @@ app.get('/api/media/:id', async (req, res) => {
     }
 });
 
+// User Story 4: As a user, I want to retrieve a list of media items that are books so that I can browse book
+// content in the catalog.
+app.get('/api/media/type/:type', async (req, res) => {
+    const media_type = req.params.type;
+    try {
+        const medias = await prisma.media.findMany({
+            where: {
+                mediaType: {
+                    name: media_type
+                }
+            },
+            orderBy: { name: 'asc' },
+            include: {
+                artists: {
+                    include: {
+                        artist: true
+                    }
+                },
+                mediaType: true
+            }
+        });
+        res.json(medias);
+    } catch (error) {
+        console.error(`Error fetching media of type ${media_type}:`, error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+})
+
+app.get('/api/media_types', async (req, res) => {
+    try {
+        const media_types = await prisma.mediaType.findMany()
+        res.json(media_types)
+    } catch (error) {
+        console.error('Error fetching media types:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+})
+
 app.listen(port, () => {
     console.log(`Server is running at http://localhost:${port}`);
 });

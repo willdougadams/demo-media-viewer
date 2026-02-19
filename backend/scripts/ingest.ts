@@ -50,11 +50,25 @@ async function main() {
       });
     }
 
+    let existing_media_type = await prisma.mediaType.findFirst({
+      where: {
+        name: { equals: mediaType, mode: 'insensitive' }
+      }
+    })
+
+    if (!existing_media_type) {
+      existing_media_type = await prisma.mediaType.create({
+        data: {
+          name: mediaType,
+        },
+      });
+    }
+
     // Create or update media item
     let media = await prisma.media.findFirst({
       where: {
         name: { equals: mediaName, mode: 'insensitive' },
-        mediaType: { equals: mediaType, mode: 'insensitive' },
+        mediaTypeId: existing_media_type.id,
       },
     });
 
@@ -63,14 +77,14 @@ async function main() {
         where: { id: media.id },
         data: {
           name: mediaName,
-          mediaType: mediaType,
+          mediaTypeId: existing_media_type.id
         },
       });
     } else {
       media = await prisma.media.create({
         data: {
           name: mediaName,
-          mediaType: mediaType,
+          mediaTypeId: existing_media_type.id,
         },
       });
     }

@@ -16,13 +16,20 @@ model Artist {
   @@unique([name, artistType])
 }
 
-model Media {
-  id        Int           @id @default(autoincrement())
-  name      String
-  mediaType String
-  artists   ArtistMedia[]
+model MediaType {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  medias Media[]
+}
 
-  @@unique([name, mediaType])
+model Media {
+  id          Int           @id @default(autoincrement())
+  name        String
+  mediaTypeId Int
+  mediaType   MediaType     @relation(fields: [mediaTypeId], references: [id])
+  artists     ArtistMedia[]
+
+  @@unique([name, mediaTypeId])
 }
 
 model ArtistMedia {
